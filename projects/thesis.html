@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master's Thesis — Supersonic Jet Mach-Wave Radiation | Abdullah Alsaieg</title>
+  <meta name="description" content="Axisymmetric compressible RANS of a Mach 1.5 jet, validated against LES and experiment, as the base flow for instability-wave models of Mach-wave radiation.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#projects">← All projects</a>
+    <h1>Supersonic jet Mach-wave radiation from RANS mean flows</h1>
+    <p class="meta">Master's thesis · Universidad Politécnica de Madrid · 2026–present · ANSYS Fluent, Python</p>
+  </header>
+
+  <div class="keybox">
+    <h4>Key results so far</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">≤ 0.5%</div><div class="lbl">GCI on core length, centreline velocity and shear-layer thickness</div></div>
+      <div class="stat"><div class="num">0.3%</div><div class="lbl">centreline velocity vs. LES at x = 10D</div></div>
+      <div class="stat"><div class="num">0.5%</div><div class="lbl">shear-layer growth rate vs. LES</div></div>
+      <div class="stat"><div class="num">0.11%</div><div class="lbl">stability solver vs. reference solutions</div></div>
+    </div>
+  </div>
+
+  <h2>Problem</h2>
+  <p>
+    Mach-wave radiation is the dominant noise source of supersonic jets. Large-scale instability waves
+    (Kelvin–Helmholtz wavepackets) in the shear layer travel faster than the ambient sound speed and radiate
+    sound downstream. These wavepackets can be modelled as linear instability waves of the turbulent
+    <em>mean</em> flow, which avoids resolving the turbulence itself.
+  </p>
+  <p>
+    High-fidelity LES of such a jet needs on the order of 10<sup>7</sup> cells. This thesis tests a cheaper route:
+    an axisymmetric RANS mean flow of a Mach 1.5 isothermal jet as the base flow for stability and resolvent
+    models, benchmarked against published LES-based results.
+  </p>
+
+  <figure>
+    <img src="../assets/img/thesis/mach-contour.png" alt="Mach number contours of the Mach 1.5 jet" data-ph="Mach-number field of the jet">
+    <figcaption>Mach-number field of the M<sub>j</sub> = 1.5 jet from the axisymmetric RANS (NPR 3.67, coflow M = 0.1).</figcaption>
+  </figure>
+
+  <h2>1 · Nozzle design</h2>
+  <p>
+    The benchmark nozzle's exact contour is not public, so I designed an equivalent Mach 1.5 converging–diverging
+    nozzle with the <strong>method of characteristics</strong> (CONTUR), with the same design Mach number and
+    exit diameter (D = 2 in.). Assumed geometric parameters (inlet length and radius, throat curvature) were varied
+    one at a time in Euler and RANS runs; their effect on the jet was small compared with the RANS–LES gap.
+  </p>
+  <p>
+    The nozzle boundary layer displaces the core flow and leaves the jet slightly underexpanded. I therefore built
+    a <strong>boundary-layer-corrected contour</strong> from the computed displacement thickness. This cut the
+    residual shock-cell Mach fluctuation on the centreline (0–3D) from 0.118 to 0.030, with an exit core Mach
+    number of 1.5017 and p<sub>e</sub>/p<sub>∞</sub> = 0.997.
+  </p>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/thesis/nozzle-mesh.png" alt="Structured mesh of the nozzle" data-ph="Nozzle mesh">
+      <figcaption>Structured mesh: 769,110 cells in 37 mapped blocks, y<sup>+</sup> &lt; 1 on the nozzle wall.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/thesis/nozzle-correction.png" alt="Centreline Mach number before and after the boundary-layer correction" data-ph="Centreline Mach: baseline vs corrected nozzle">
+      <figcaption>Centreline Mach number for the baseline and the corrected nozzle.</figcaption>
+    </figure>
+  </div>
+
+  <h2>2 · RANS setup</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Item</th><th>Setting</th></tr>
+    <tr><td>Domain</td><td>2D axisymmetric, x = −3D (nozzle inlet) to 60D, r = 0 to 30D</td></tr>
+    <tr><td>Operating point</td><td>NPR 3.67, NTR 1.45, M<sub>j</sub> = 1.5, Re<sub>j</sub> ≈ 1.8 × 10<sup>6</sup>, coflow M = 0.1</td></tr>
+    <tr><td>Solver</td><td>Density-based coupled implicit, Roe flux-difference splitting, second-order upwind</td></tr>
+    <tr><td>Turbulence</td><td>k–ε with Thies–Tam constants scaled for M<sub>j</sub> = 1.5 (base flow); SST k–ω for comparison</td></tr>
+    <tr><td>Boundary conditions</td><td>Total pressure/temperature inlet, pressure far field, pressure outlet; adiabatic no-slip walls</td></tr>
+  </table>
+  </div>
+
+  <h3>A convergence problem, and how it was solved</h3>
+  <p>
+    The first-order solution converged, but after switching to second order the steady iteration broke into
+    recurring oscillations. Over a dozen remedies (mesh, fluxes, limiters, Courant number, solver type, boundary
+    conditions) had no effect. Snapshot differences showed a wave train growing in the very thin initial shear
+    layer at the nozzle lip, which local time stepping kept amplifying.
+  </p>
+  <p>
+    Marching the same equations in physical time (<strong>URANS</strong>, one time step for every cell) let the
+    disturbances convect out, and the jet settled to a steady state. Restarting the steady solver from that state
+    brought the oscillation back. This shows that the steady solution exists and only the steady iteration fails.
+  </p>
+  <figure>
+    <img src="../assets/img/thesis/urans-settling.png" alt="Centreline velocity monitors settling during the URANS run" data-ph="URANS settling of the centreline monitors">
+    <figcaption>Centreline velocity at x = 5, 10, 15D during the second-order URANS: the lip wave train decays and the jet settles.</figcaption>
+  </figure>
+
+  <h2>3 · Verification: grid convergence</h2>
+  <p>
+    Three meshes of one family (384k, 769k, 1.54M cells; refinement ratio √2) were compared using the Celik
+    et al. GCI procedure. The quantities and tolerances were fixed <em>before</em> the runs.
+  </p>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Quantity</th><th class="n">Coarse</th><th class="n">Medium</th><th class="n">Fine</th><th class="n">GCI (medium)</th></tr>
+    <tr><td>Potential-core length x<sub>c</sub> [D]</td><td class="n">9.164</td><td class="n">9.150</td><td class="n">9.148</td><td class="n">0.19%</td></tr>
+    <tr><td>Centreline u/U<sub>j</sub>, x = 15D</td><td class="n">0.6550</td><td class="n">0.6544</td><td class="n">0.6543</td><td class="n">0.12%</td></tr>
+    <tr><td>Shear-layer δ<sub>θ</sub> [10<sup>−2</sup>D], x = 1D</td><td class="n">2.158</td><td class="n">2.166</td><td class="n">2.160</td><td class="n">0.26%</td></tr>
+    <tr><td>Shear-layer δ<sub>θ</sub> [10<sup>−2</sup>D], x = 3D</td><td class="n">6.201</td><td class="n">6.217</td><td class="n">6.217</td><td class="n">0.16%</td></tr>
+    <tr><td>Nozzle mass flow [kg/s]</td><td class="n">1.23833</td><td class="n">1.23827</td><td class="n">1.23822</td><td class="n">&lt; 0.01%</td></tr>
+  </table>
+  </div>
+
+  <h2>4 · Validation against LES and experiment</h2>
+  <figure>
+    <img src="../assets/img/thesis/centreline-validation.png" alt="Centreline velocity compared with LES and experiment" data-ph="Centreline velocity vs LES and experiment">
+    <figcaption>Centreline axial velocity compared with the LES and UTRC experiment of Brès et al. (2017).</figcaption>
+  </figure>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Quantity</th><th class="n">RANS (k–ε)</th><th class="n">LES</th><th class="n">Difference</th></tr>
+    <tr><td>Centreline u/U<sub>j</sub> at x = 10D</td><td class="n">0.908</td><td class="n">0.905</td><td class="n">+0.3%</td></tr>
+    <tr><td>Shear-layer growth rate dδ<sub>θ</sub>/dx</td><td class="n">0.0222</td><td class="n">0.0221</td><td class="n">+0.5%</td></tr>
+    <tr><td>Potential-core length x<sub>c</sub> [D]</td><td class="n">9.15</td><td class="n">9.64</td><td class="n">−5%</td></tr>
+  </table>
+  </div>
+
+  <h3>Turbulence-model sensitivity</h3>
+  <p>
+    With standard SST the nozzle boundary layer was unchanged, but the jet differed: a 30% thicker shear layer,
+    about twice the eddy viscosity, and a centreline decaying much faster than LES and experiment downstream of
+    the core. The calibrated k–ε was kept as the base flow.
+  </p>
+  <figure>
+    <img src="../assets/img/thesis/sst-vs-ke.png" alt="Centreline velocity: SST vs k-epsilon vs LES" data-ph="SST vs k–ε centreline comparison">
+    <figcaption>Centreline velocity: k–ε, SST, LES and experiment.</figcaption>
+  </figure>
+
+  <h2>5 · Linear stability solver (Python)</h2>
+  <p>
+    I wrote a locally parallel, inviscid, compressible spatial stability solver (the pressure Rayleigh equation)
+    in Python (NumPy/SciPy). It has one module per building block, each with its own known-answer test. It reproduces
+    Michalke's classical results: the thin-layer maximum growth rate is 0.11421 against 0.1142, and all reference
+    cases agree within 0.11%.
+  </p>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/thesis/stability-validation.png" alt="Growth rate compared with Michalke's reference" data-ph="Solver validation vs Michalke">
+      <figcaption>Growth rate and phase speed against Michalke's reference solutions.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/thesis/growth-rates.png" alt="Instability-wave growth along the jet" data-ph="Growth rates along the RANS jet">
+      <figcaption>Growth rate along the jet, St = 0.3–1.0, from the RANS mean flow.</figcaption>
+    </figure>
+  </div>
+  <p>
+    Applied to radial profiles at 21 stations of the RANS jet, the near-nozzle phase speeds (0.6–0.7 U<sub>j</sub>)
+    match those of the PSE wavepackets of Sinha et al. (2014) computed on the LES mean flow.
+  </p>
+
+  <h2>Next steps and limitations</h2>
+  <ul>
+    <li>Global <strong>resolvent analysis</strong> on the RANS mean flow (with RANS eddy viscosity), followed by far-field projection of the radiated sound and comparison with PSE and resolvent benchmarks.</li>
+    <li>The local stability model cannot follow waves past their neutral point, so it cannot by itself decide whether a Mach-wave beam forms. The global analysis addresses this.</li>
+    <li>RANS predicts a 5% shorter potential core than LES. Its effect on the predicted wavepackets is part of what the thesis quantifies.</li>
+  </ul>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

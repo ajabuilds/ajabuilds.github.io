@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shock-Wave Propagation in a Shock Tube and a Tunnel | Abdullah Alsaieg</title>
+  <meta name="description" content="Transient Euler simulations of a shock tube validated against the exact Riemann solution, and a weak shock radiating as a sonic boom from a tunnel exit.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#projects">← All projects</a>
+    <h1>Shock-wave propagation in a shock tube and a tunnel</h1>
+    <p class="meta"><span class="badge course">MEng coursework</span> · ANSYS Fluent · transient, inviscid, compressible</p>
+  </header>
+
+  <div class="keybox">
+    <h4>Key results</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">1.263</div><div class="lbl">exact shock Mach number, reproduced by CFD (≈ 1.25–1.3)</div></div>
+      <div class="stat"><div class="num">~4 vs ~14</div><div class="lbl">cells across the shock: density- vs pressure-based solver</div></div>
+      <div class="stat"><div class="num">~95%</div><div class="lbl">spurious outlet reflection removed by a non-reflecting boundary</div></div>
+    </div>
+  </div>
+
+  <h2>Part A · Shock tube (Riemann problem)</h2>
+  <p>
+    Two regions of air at rest at a pressure ratio of 3 and equal temperature are separated by a diaphragm that is
+    removed at t = 0. An expansion fan runs into the driver, and a contact discontinuity and a shock run into the
+    driven gas.
+  </p>
+
+  <h3>Exact solution</h3>
+  <p>
+    I solved the matching condition across the contact (continuous pressure and velocity) for the shock speed,
+    then built the piecewise self-similar solution in x̃ = x/(a<sub>1</sub>t).
+  </p>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Feature</th><th class="n">Exact</th><th class="n">CFD (density-based)</th></tr>
+    <tr><td>Shock location x̃<sub>S</sub> (= shock Mach number)</td><td class="n">1.263</td><td class="n">≈ 1.25–1.3</td></tr>
+    <tr><td>Contact location x̃<sub>C</sub></td><td class="n">0.392</td><td class="n">≈ 0.40</td></tr>
+    <tr><td>Expansion head / tail</td><td class="n">−1 / −0.53</td><td class="n">≈ −1 / −0.5</td></tr>
+    <tr><td>Intermediate pressure P*/P<sub>1</sub></td><td class="n">1.693</td><td class="n">≈ 1.69–1.71</td></tr>
+    <tr><td>Intermediate velocity U*/a<sub>1</sub></td><td class="n">0.392</td><td class="n">≈ 0.40</td></tr>
+  </table>
+  </div>
+
+  <h3>Simulation</h3>
+  <p>
+    The 2 m tube was simulated as 2D axisymmetric Euler flow with a density-based explicit solver (Δx = 1 mm,
+    Courant number of order 1). The diaphragm was set up by patching the two initial states, and the run was
+    stopped before any wave reached the tube ends.
+  </p>
+  <figure>
+    <img src="../assets/img/shock-tube/similarity-pressure.png" alt="Pressure profiles at three times collapsing in similarity coordinates" data-ph="Pressure vs x/(a1 t) at t = 0.05, 0.5, 2 ms">
+    <figcaption>Pressure profiles at t = 0.05, 0.5 and 2 ms collapse onto one curve in x/(a<sub>1</sub>t), as the exact self-similar solution requires.</figcaption>
+  </figure>
+
+  <h3>How sharp are the discontinuities?</h3>
+  <p>
+    I measured numerical thickness with a 10–90% criterion: on the pressure jump for the shock, and on the
+    temperature jump for the contact. Shocks stay sharp because they are self-steepening. The contact has no
+    pressure jump to sharpen it, so it keeps smearing with time.
+  </p>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Solver (t = 2 ms)</th><th class="n">Shock [cells]</th><th class="n">Contact [cells]</th></tr>
+    <tr><td>Density-based</td><td class="n">≈ 4</td><td class="n">≈ 9</td></tr>
+    <tr><td>Pressure-based</td><td class="n">≈ 14</td><td class="n">≈ 10</td></tr>
+  </table>
+  </div>
+  <figure>
+    <img src="../assets/img/shock-tube/dbs-vs-pbs.png" alt="Shock profile from the density-based and pressure-based solvers" data-ph="Shock zoom: density- vs pressure-based">
+    <figcaption>Zoom on the shock: the density-based solver captures it in far fewer cells.</figcaption>
+  </figure>
+
+  <h2>Part B · Sonic boom from a tunnel exit</h2>
+  <p>
+    A high-speed train compresses the air ahead of it into a weak shock (P<sub>1</sub>/P<sub>a</sub> = 1.05) that
+    travels down the tunnel and radiates outside as a sonic boom. From normal-shock relations: shock Mach 1.021,
+    with post-shock T<sub>1</sub> ≈ 292 K and U<sub>1</sub> ≈ 11.9 m/s.
+  </p>
+  <ul>
+    <li><strong>Setup:</strong> 2D axisymmetric Euler, tunnel plus exterior domain, mapped quad mesh (Δx = Δr = 0.1R, about 25k cells). Boundary conditions were chosen from a characteristics count for subsonic inflow and outflow.</li>
+    <li><strong>Solver choice:</strong> for this weak, subsonic pulse with open boundaries, the density-based solver smeared the wave outside the tunnel, so the pressure-based solver was selected. This is the opposite of Part A, and shows that the right solver depends on the regime.</li>
+    <li><strong>Propagation:</strong> pressure probes outside the exit show the peak decaying from 0.231 to 0.145 (normalised) with distance, from geometric spreading.</li>
+    <li><strong>Boundaries:</strong> the standard pressure outlet reflected part of the wave back (a secondary peak of 0.057). A non-reflecting outlet cut it to 0.003, about 95% less.</li>
+  </ul>
+  <figure>
+    <video src="../assets/img/tunnel/propagation.mp4" controls muted playsinline poster="../assets/img/tunnel/pressure-contour.png"></video>
+    <figcaption>Pressure pulse leaving the tunnel and radiating outside. Add <code>assets/img/tunnel/propagation.mp4</code>, or delete this figure if you have no animation.</figcaption>
+  </figure>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/tunnel/probe-history.png" alt="Pressure histories at the two probes" data-ph="Probe pressure histories">
+      <figcaption>Pressure histories at the near and far probes.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/tunnel/nrbc-comparison.png" alt="Standard vs non-reflecting outlet" data-ph="Standard vs non-reflecting outlet">
+      <figcaption>Downstream probe: standard outlet (reflections) vs. non-reflecting outlet.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Link to current shock-tube research</h2>
+  <p>
+    Both cases assume an instantaneous diaphragm or initial discontinuity. In real shock tubes the finite opening
+    time of the diaphragm changes how the shock forms, its Mach number and the available test time. Extending these
+    models with a time-resolved opening is the natural next step.
+  </p>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

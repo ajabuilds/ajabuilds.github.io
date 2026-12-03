@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdullah Alsaieg — Compressible Flow &amp; CFD Portfolio</title>
+  <meta name="description" content="Portfolio of Abdullah Alsaieg: compressible and high-speed flow CFD, shock-wave simulation, and validation against experiments.">
+  <meta property="og:title" content="Abdullah Alsaieg — Compressible Flow & CFD Portfolio">
+  <meta property="og:description" content="Supersonic jets, shock-wave propagation, schlieren imaging and CFD validation.">
+  <meta property="og:image" content="https://ajabuilds.github.io/assets/img/home/preview.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li class="hide-sm"><a href="#other">Other work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Abdullah Alsaieg</h1>
+    <p class="tagline">
+      Mechanical engineer and MEng candidate in Numerical Simulation (Fluid Dynamics).
+      I work on <strong>compressible and high-speed flows</strong> — shock waves, supersonic jets —
+      and on <strong>validating CFD against experiments and theory</strong>.
+    </p>
+    <div class="links">
+      <a class="btn primary" href="assets/files/CV.pdf">Download CV</a>
+      <a class="btn" href="mailto:aj.alsaieg@gmail.com">Email</a>
+      <a class="btn" href="https://www.linkedin.com/in/abdullah-alsaieg-43a7a2238/">LinkedIn</a>
+      <a class="btn" href="https://github.com/ajabuilds">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="projects">
+    <h2>Featured projects</h2>
+    <div class="grid featured">
+
+      <article class="card">
+        <div class="thumb"><img src="assets/img/thesis/thumb.png" alt="Mach number field of the Mach 1.5 jet" data-ph="Thesis thumbnail"></div>
+        <div class="body">
+          <div class="tags"><span class="tag">Supersonic jet</span><span class="tag">RANS</span><span class="tag">Linear stability</span></div>
+          <h3>Master's thesis: Mach-wave radiation from a Mach 1.5 jet</h3>
+          <p>Method-of-characteristics nozzle, axisymmetric compressible RANS validated against LES and experiment, and a Python linear-stability solver for the instability waves that radiate the noise.</p>
+          <a class="more" href="projects/thesis.html">Read more →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="assets/img/schlieren/thumb.png" alt="Schlieren image of an underexpanded jet next to synthetic schlieren from CFD" data-ph="Schlieren thumbnail"></div>
+        <div class="body">
+          <div class="tags"><span class="tag">Schlieren</span><span class="tag">Experiment</span><span class="tag">Validation</span></div>
+          <h3>Schlieren imaging vs. CFD of an underexpanded jet <span class="badge progress">In progress</span></h3>
+          <p>A self-built double-pass schlieren system, Fluent simulations, and a Python pipeline that turns CFD density fields into synthetic schlieren for a like-for-like comparison.</p>
+          <a class="more" href="projects/schlieren.html">Read more →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="assets/img/shock-tube/thumb.png" alt="Pressure field of a shock wave leaving a tunnel" data-ph="Shock tube thumbnail"></div>
+        <div class="body">
+          <div class="tags"><span class="tag">Shock waves</span><span class="tag">Euler</span><span class="tag">Riemann problem</span></div>
+          <h3>Shock-wave propagation in a shock tube and a tunnel</h3>
+          <p>Transient Euler simulations validated against the exact Riemann solution, a solver comparison of shock smearing, and a sonic boom radiating from a tunnel exit.</p>
+          <a class="more" href="projects/shock-tube.html">Read more →</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="other">
+    <h2>Other work</h2>
+    <div class="grid other">
+
+      <article class="card">
+        <div class="body">
+          <div class="tags"><span class="tag">Combustion</span><span class="tag">Fluent</span></div>
+          <h3>Sandia Flame D</h3>
+          <p>Piloted methane jet flame with measured inlet profiles, non-adiabatic PDF combustion and DO radiation; validated against experiment, with the CO over-prediction traced to equilibrium chemistry.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="body">
+          <div class="tags"><span class="tag">Transonic</span><span class="tag">Fluent</span></div>
+          <h3>Rocket-fin deflector at Mach 0.8</h3>
+          <p>Transonic CFD of an actuated deflector embedded in a model-rocket fin (2–16°), evaluating normal force, roll and pitch/yaw moments for active attitude control.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="body">
+          <div class="tags"><span class="tag">Rotating machinery</span><span class="tag">MRF</span></div>
+          <h3>Toroidal marine propeller (senior project)</h3>
+          <p>3D MRF simulations, 7.5M cells, across advance ratios 0.05–0.55. Thrust close to the baseline propeller, with about 3× lower cavitation potential and about 10× lower acoustic power.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="body">
+          <div class="tags"><span class="tag">Aerodynamics</span><span class="tag">Validation</span></div>
+          <h3>Fixed-wing UAV aerodynamics</h3>
+          <p>2D/3D CFD from NACA 4412 airfoil to full aircraft; lift and drag at α = 4° within about 1% of UIUC reference data; drag polar and stall behaviour.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="body">
+          <div class="tags"><span class="tag">Simulink</span><span class="tag">Control</span></div>
+          <h3>Rocket tank pressure equalization</h3>
+          <p>Dynamic Simulink model of a propellant tank pressurized from an equalizer tank, with a pressure ODE derived from the ideal-gas law and PID regulation during drawdown.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="skills">
+      <div>
+        <h4>CFD &amp; numerical methods</h4>
+        <p>Compressible and shock-capturing CFD (density-based, Roe/AUSM), transient Euler/URANS, RANS turbulence modelling (k–ε, SST, RSM, transition), combustion modelling, GCI verification, linear stability analysis, method of characteristics.</p>
+      </div>
+      <div>
+        <h4>Experimental &amp; imaging</h4>
+        <p>Schlieren system design and imaging, image processing and feature extraction, synthetic schlieren from CFD (Abel projection).</p>
+      </div>
+      <div>
+        <h4>Programming &amp; software</h4>
+        <p>Python (NumPy, SciPy, Matplotlib), MATLAB/Simulink, LaTeX · ANSYS Fluent, ANSYS Meshing, SolidWorks, Fusion 360, CONTUR.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg · Riyadh, Saudi Arabia</span>
+    <span class="links-foot"><a href="mailto:aj.alsaieg@gmail.com">aj.alsaieg@gmail.com</a></span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

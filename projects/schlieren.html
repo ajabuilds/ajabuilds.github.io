@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schlieren Imaging vs. CFD of an Underexpanded Jet | Abdullah Alsaieg</title>
+  <meta name="description" content="A self-built double-pass schlieren system and synthetic schlieren from CFD, used to validate simulations of an underexpanded sonic jet.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- TO FILL IN: every [bracketed] value below, and remove the "In progress" badge when done. -->
+
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#projects">← All projects</a>
+    <h1>Schlieren imaging vs. CFD of an underexpanded sonic jet <span class="badge progress">In progress</span></h1>
+    <p class="meta">Independent project · [Month Year] · ANSYS Fluent, Python</p>
+  </header>
+
+  <div class="keybox">
+    <h4>Key results</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">[X]%</div><div class="lbl">Mach disk location, CFD vs. experiment</div></div>
+      <div class="stat"><div class="num">[X]%</div><div class="lbl">shock-cell spacing, CFD vs. experiment</div></div>
+      <div class="stat"><div class="num">[N]</div><div class="lbl">nozzle pressure ratios tested ([2.5–6])</div></div>
+      <div class="stat"><div class="num">&lt; [X]%</div><div class="lbl">grid convergence index</div></div>
+    </div>
+  </div>
+
+  <h2>Motivation</h2>
+  <p>
+    Validating CFD against experiments usually means comparing quantities that were measured and computed in
+    different ways. Here the comparison is made like for like: the CFD density field is turned into a
+    <strong>synthetic schlieren image</strong> using the same optics as the real system, and both images go
+    through <em>identical</em> feature-extraction code.
+  </p>
+
+  <h2>Comparison</h2>
+  <div class="compare">
+    <img src="../assets/img/schlieren/cfd-npr4.png" alt="Synthetic schlieren from CFD" data-ph="Synthetic schlieren (CFD) — same size as the experiment image">
+    <div class="top"><img src="../assets/img/schlieren/exp-npr4.png" alt="Experimental schlieren" data-ph="Experimental schlieren"></div>
+    <div class="divider"></div>
+    <span class="lbl-l">Experiment</span><span class="lbl-r">CFD</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Slide to compare experiment and CFD">
+  </div>
+  <p class="note">Drag across the image to compare. Both images must be cropped to the same size and scale (nozzle exit aligned).</p>
+
+  <h2>1 · Schlieren system</h2>
+  <p>
+    The system is a double-pass (single-mirror) schlieren setup: a [4-inch] concave mirror, an LED point source with
+    a pinhole, a razor-blade knife edge and a camera. In the double-pass arrangement the light crosses the test
+    region twice, which doubles the sensitivity.
+  </p>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/schlieren/setup-photo.png" alt="Photo of the schlieren setup" data-ph="Photo of the setup">
+      <figcaption>The schlieren setup.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/schlieren/setup-diagram.png" alt="Optical layout diagram" data-ph="Optical layout diagram">
+      <figcaption>Optical layout: source, mirror, knife edge, camera; distances in mm.</figcaption>
+    </figure>
+  </div>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Component</th><th>Specification</th></tr>
+    <tr><td>Mirror</td><td>[diameter], f = [focal length]</td></tr>
+    <tr><td>Light source</td><td>[LED type] + [pinhole size]</td></tr>
+    <tr><td>Camera</td><td>[model], [exposure], [resolution]</td></tr>
+    <tr><td>Nozzle</td><td>Converging, exit diameter [1.5 mm]</td></tr>
+    <tr><td>Supply</td><td>Compressor + regulator, gauge at [location]; NPR [2.5–6]</td></tr>
+  </table>
+  </div>
+
+  <h2>2 · CFD</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Item</th><th>Setting</th></tr>
+    <tr><td>Domain</td><td>2D axisymmetric, [extent]</td></tr>
+    <tr><td>Solver</td><td>Density-based, [flux scheme], second order</td></tr>
+    <tr><td>Turbulence</td><td>SST k–ω (sensitivity: [other model])</td></tr>
+    <tr><td>Mesh</td><td>[cells], adaptive refinement on pressure gradient; three-level GCI &lt; [X]%</td></tr>
+    <tr><td>Boundary conditions</td><td>Pressure inlet at measured p<sub>0</sub>; ambient pressure outlet / far field</td></tr>
+  </table>
+  </div>
+  <figure>
+    <img src="../assets/img/schlieren/cfd-mach.png" alt="Mach number field of the underexpanded jet" data-ph="CFD Mach field (shock cells, Mach disk)">
+    <figcaption>Mach-number field at NPR [value], showing shock cells and the Mach disk.</figcaption>
+  </figure>
+
+  <h2>3 · Synthetic schlieren</h2>
+  <p>
+    A knife-edge schlieren image responds to the density gradient <em>normal to the knife edge</em>, integrated
+    along the light path through the round jet. It does not show |∇ρ| at a plane. So the pipeline:
+  </p>
+  <ol>
+    <li>interpolates the axisymmetric CFD density field onto a regular grid;</li>
+    <li>projects it along the line of sight (forward Abel projection);</li>
+    <li>takes the gradient component perpendicular to the knife edge and applies a knife-edge intensity model;</li>
+    <li>outputs an image at the camera's scale, ready for the same feature extraction as the photos.</li>
+  </ol>
+  <p class="note">Code: <a href="https://github.com/ajabuilds/schlieren-cfd-pipeline">github.com/ajabuilds/schlieren-cfd-pipeline</a></p>
+
+  <h2>4 · Results</h2>
+  <p>
+    Features were extracted from the axial intensity profile (peak detection) in both image sets. Mach-disk
+    comparisons cover only the higher pressure ratios, where a Mach disk forms.
+  </p>
+  <div class="table-scroll">
+  <table>
+    <tr><th class="n">NPR</th><th class="n">Mach disk X/D — exp.</th><th class="n">CFD</th><th class="n">Ashkenas–Sherman</th><th class="n">Shock-cell spacing — exp.</th><th class="n">CFD</th><th class="n">Prandtl–Pack</th></tr>
+    <tr><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td></tr>
+    <tr><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td></tr>
+    <tr><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td><td class="n">[ ]</td></tr>
+  </table>
+  </div>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/schlieren/mach-disk-vs-npr.png" alt="Mach disk location against NPR" data-ph="Mach disk X/D vs NPR">
+      <figcaption>Mach-disk location against NPR: experiment, CFD and the Ashkenas–Sherman correlation.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/schlieren/cell-spacing-vs-npr.png" alt="Shock-cell spacing against NPR" data-ph="Shock-cell spacing vs NPR">
+      <figcaption>Shock-cell spacing against NPR: experiment, CFD and Prandtl–Pack.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Uncertainty and limitations</h2>
+  <ul>
+    <li>Nozzle diameter: [± value]; pressure gauge accuracy: [± value]; pressure loss between gauge and nozzle: [estimate].</li>
+    <li>Pixel scale and feature-detection uncertainty: [± value].</li>
+    <li>[Main discrepancy and its likely cause.]</li>
+  </ul>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
