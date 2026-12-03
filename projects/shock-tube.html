@@ -29,34 +29,25 @@
   <div class="keybox">
     <h4>Key results</h4>
     <div class="keystats">
-      <div class="stat"><div class="num">1.263</div><div class="lbl">exact shock Mach number, reproduced by CFD (≈ 1.25–1.3)</div></div>
-      <div class="stat"><div class="num">~4 vs ~14</div><div class="lbl">cells across the shock: density- vs pressure-based solver</div></div>
+      <div class="stat"><div class="num">0.05%</div><div class="lbl">post-shock pressure vs. exact Riemann solution</div></div>
+      <div class="stat"><div class="num">~4 cells</div><div class="lbl">shock thickness (10–90%), density-based solver</div></div>
       <div class="stat"><div class="num">~95%</div><div class="lbl">spurious outlet reflection removed by a non-reflecting boundary</div></div>
     </div>
   </div>
 
   <h2>Part A · Shock tube (Riemann problem)</h2>
   <p>
-    Two regions of air at rest at a pressure ratio of 3 and equal temperature are separated by a diaphragm that is
-    removed at t = 0. An expansion fan runs into the driver, and a contact discontinuity and a shock run into the
+    Two regions of air at rest, at a pressure ratio of 3 and equal temperature, are separated by a diaphragm that is
+    removed at t = 0. An expansion fan runs into the driver gas, and a contact discontinuity and a shock run into the
     driven gas.
   </p>
 
   <h3>Exact solution</h3>
   <p>
     I solved the matching condition across the contact (continuous pressure and velocity) for the shock speed,
-    then built the piecewise self-similar solution in x̃ = x/(a<sub>1</sub>t).
+    then built the piecewise self-similar solution in x̃ = x/(a<sub>1</sub>t). The result is a shock Mach number of
+    1.263 and an intermediate pressure of 1.693 p<sub>1</sub>.
   </p>
-  <div class="table-scroll">
-  <table>
-    <tr><th>Feature</th><th class="n">Exact</th><th class="n">CFD (density-based)</th></tr>
-    <tr><td>Shock location x̃<sub>S</sub> (= shock Mach number)</td><td class="n">1.263</td><td class="n">≈ 1.25–1.3</td></tr>
-    <tr><td>Contact location x̃<sub>C</sub></td><td class="n">0.392</td><td class="n">≈ 0.40</td></tr>
-    <tr><td>Expansion head / tail</td><td class="n">−1 / −0.53</td><td class="n">≈ −1 / −0.5</td></tr>
-    <tr><td>Intermediate pressure P*/P<sub>1</sub></td><td class="n">1.693</td><td class="n">≈ 1.69–1.71</td></tr>
-    <tr><td>Intermediate velocity U*/a<sub>1</sub></td><td class="n">0.392</td><td class="n">≈ 0.40</td></tr>
-  </table>
-  </div>
 
   <h3>Simulation</h3>
   <p>
@@ -65,54 +56,109 @@
     stopped before any wave reached the tube ends.
   </p>
   <figure>
-    <img src="../assets/img/shock-tube/similarity-pressure.png" alt="Pressure profiles at three times collapsing in similarity coordinates" data-ph="Pressure vs x/(a1 t) at t = 0.05, 0.5, 2 ms">
-    <figcaption>Pressure profiles at t = 0.05, 0.5 and 2 ms collapse onto one curve in x/(a<sub>1</sub>t), as the exact self-similar solution requires.</figcaption>
+    <img src="../assets/img/shock-tube/similarity-pressure.png" alt="Pressure profiles at three times collapsing onto the exact solution in similarity coordinates" data-ph="Pressure vs x/(a1 t) at three times">
+    <figcaption>Pressure at t = 0.05, 0.5 and 2 ms, plotted against x/(a<sub>1</sub>t). The profiles collapse onto the exact self-similar solution, and the discontinuities sharpen as the waves cover more cells.</figcaption>
   </figure>
+  <figure>
+    <img src="../assets/img/shock-tube/profiles-2ms.png" alt="Pressure, velocity and temperature at 2 ms compared with the exact solution" data-ph="p, u, T at 2 ms vs exact">
+    <figcaption>Pressure, velocity and temperature at t = 2 ms against the exact solution.</figcaption>
+  </figure>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Quantity (t = 2 ms)</th><th class="n">Exact</th><th class="n">CFD (density-based)</th><th class="n">Difference</th></tr>
+    <tr><td>Intermediate pressure p*/p<sub>1</sub></td><td class="n">1.6934</td><td class="n">1.6927</td><td class="n">−0.04%</td></tr>
+    <tr><td>Post-shock temperature T<sub>3</sub>/T<sub>1</sub></td><td class="n">1.1673</td><td class="n">1.1671</td><td class="n">−0.02%</td></tr>
+    <tr><td>Post-expansion temperature T<sub>4</sub>/T<sub>1</sub></td><td class="n">0.8493</td><td class="n">0.8494</td><td class="n">+0.01%</td></tr>
+    <tr><td>Shock position x̃<sub>S</sub> (mid-jump)</td><td class="n">1.263</td><td class="n">1.250</td><td class="n">−1.0%</td></tr>
+  </table>
+  </div>
+  <p class="note">
+    <strong>A note on normalisation.</strong> Re-plotting the exported data showed that the gas was initialised at
+    300 K, while the original report normalised with 288 K. That mismatch produced an apparent 4% temperature error.
+    Normalised consistently, the plateaus match the exact solution to within 0.05%.
+  </p>
 
-  <h3>How sharp are the discontinuities?</h3>
+  <h3>Density-based vs. pressure-based solver</h3>
   <p>
-    I measured numerical thickness with a 10–90% criterion: on the pressure jump for the shock, and on the
-    temperature jump for the contact. Shocks stay sharp because they are self-steepening. The contact has no
-    pressure jump to sharpen it, so it keeps smearing with time.
+    I measured numerical thickness with a 10–90% criterion: on the pressure jump for the shock, and on the temperature
+    jump for the contact. Both solvers capture the jump itself in 4–5 cells, with a similar overshoot of about 20% of
+    the jump. The pressure-based solver puts the shock slightly closer to its exact position, but its post-shock
+    oscillations extend further (about 24 cells, against 18). The contact is smeared over about 9 cells by both
+    solvers, because nothing in the flow sharpens it.
   </p>
   <div class="table-scroll">
   <table>
-    <tr><th>Solver (t = 2 ms)</th><th class="n">Shock [cells]</th><th class="n">Contact [cells]</th></tr>
-    <tr><td>Density-based</td><td class="n">≈ 4</td><td class="n">≈ 9</td></tr>
-    <tr><td>Pressure-based</td><td class="n">≈ 14</td><td class="n">≈ 10</td></tr>
+    <tr><th>Solver (t = 2 ms)</th><th class="n">Shock [cells]</th><th class="n">Post-shock oscillation [cells]</th><th class="n">Contact [cells]</th><th class="n">Shock position error</th></tr>
+    <tr><td>Density-based</td><td class="n">≈ 4</td><td class="n">≈ 18</td><td class="n">≈ 9</td><td class="n">−1.0%</td></tr>
+    <tr><td>Pressure-based</td><td class="n">≈ 5</td><td class="n">≈ 24</td><td class="n">≈ 9</td><td class="n">−0.2%</td></tr>
   </table>
   </div>
   <figure>
-    <img src="../assets/img/shock-tube/dbs-vs-pbs.png" alt="Shock profile from the density-based and pressure-based solvers" data-ph="Shock zoom: density- vs pressure-based">
-    <figcaption>Zoom on the shock: the density-based solver captures it in far fewer cells.</figcaption>
+    <img src="../assets/img/shock-tube/dbs-vs-pbs.png" alt="Zoom on the shock and the contact for both solvers" data-ph="Shock and contact zoom: DBS vs PBS">
+    <figcaption>Zoom on the shock (left) and the contact discontinuity (right) for both solvers, with the exact solution.</figcaption>
   </figure>
 
   <h2>Part B · Sonic boom from a tunnel exit</h2>
   <p>
-    A high-speed train compresses the air ahead of it into a weak shock (P<sub>1</sub>/P<sub>a</sub> = 1.05) that
+    A high-speed train compresses the air ahead of it into a weak shock (p<sub>1</sub>/p<sub>a</sub> = 1.05) that
     travels down the tunnel and radiates outside as a sonic boom. From normal-shock relations: shock Mach 1.021,
     with post-shock T<sub>1</sub> ≈ 292 K and U<sub>1</sub> ≈ 11.9 m/s.
   </p>
+  <figure>
+    <video src="../assets/img/tunnel/propagation.mp4" poster="../assets/img/tunnel/poster.png" controls muted playsinline loop></video>
+    <figcaption>Normalised pressure (p − p<sub>a</sub>)/(p<sub>1</sub> − p<sub>a</sub>): the shock travels along the tunnel (bottom left), leaves the exit and radiates as an expanding wave.</figcaption>
+  </figure>
   <ul>
     <li><strong>Setup:</strong> 2D axisymmetric Euler, tunnel plus exterior domain, mapped quad mesh (Δx = Δr = 0.1R, about 25k cells). Boundary conditions were chosen from a characteristics count for subsonic inflow and outflow.</li>
-    <li><strong>Solver choice:</strong> for this weak, subsonic pulse with open boundaries, the density-based solver smeared the wave outside the tunnel, so the pressure-based solver was selected. This is the opposite of Part A, and shows that the right solver depends on the regime.</li>
-    <li><strong>Propagation:</strong> pressure probes outside the exit show the peak decaying from 0.231 to 0.145 (normalised) with distance, from geometric spreading.</li>
-    <li><strong>Boundaries:</strong> the standard pressure outlet reflected part of the wave back (a secondary peak of 0.057). A non-reflecting outlet cut it to 0.003, about 95% less.</li>
+    <li><strong>Solver choice:</strong> for this weak, subsonic pulse with open boundaries, the density-based solver smeared the wave outside the tunnel, so the pressure-based solver was selected. The right solver depends on the regime.</li>
   </ul>
-  <figure>
-    <video src="../assets/img/tunnel/propagation.mp4" controls muted playsinline poster="../assets/img/tunnel/pressure-contour.png"></video>
-    <figcaption>Pressure pulse leaving the tunnel and radiating outside. Add <code>assets/img/tunnel/propagation.mp4</code>, or delete this figure if you have no animation.</figcaption>
-  </figure>
   <div class="fig-row">
     <figure>
-      <img src="../assets/img/tunnel/probe-history.png" alt="Pressure histories at the two probes" data-ph="Probe pressure histories">
-      <figcaption>Pressure histories at the near and far probes.</figcaption>
+      <img src="../assets/img/tunnel/centerline-pressure.png" alt="Normalised pressure along the tunnel centreline" data-ph="Centreline pressure">
+      <figcaption>Pressure along the tunnel centreline: the shock front ahead of the post-shock plateau.</figcaption>
     </figure>
     <figure>
-      <img src="../assets/img/tunnel/nrbc-comparison.png" alt="Standard vs non-reflecting outlet" data-ph="Standard vs non-reflecting outlet">
-      <figcaption>Downstream probe: standard outlet (reflections) vs. non-reflecting outlet.</figcaption>
+      <img src="../assets/img/tunnel/centerline-zoom.png" alt="Zoom on the shock front" data-ph="Shock front zoom">
+      <figcaption>Zoom on the shock front.</figcaption>
     </figure>
   </div>
+
+  <h3>Propagation outside the tunnel</h3>
+  <p>
+    Pressure probes outside the exit show the peak decaying from 0.231 to 0.145 (normalised) between the near and the
+    far probe, from geometric spreading as the wave expands.
+  </p>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/tunnel/probe-1.png" alt="Pressure history at the near probe" data-ph="Probe 1 history">
+      <figcaption>Near probe: peak of 0.231.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/tunnel/probe-2.png" alt="Pressure history at the far probe" data-ph="Probe 2 history">
+      <figcaption>Far probe: peak of 0.145, arriving later.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Outlet boundary condition</h3>
+  <p>
+    With a standard pressure outlet, part of the outgoing wave reflected back into the domain and produced a secondary
+    peak of 0.057 at the downstream probe. A non-reflecting outlet (acoustic wave model) reduced it to 0.003, about
+    95% less.
+  </p>
+  <div class="fig-row">
+    <figure>
+      <img src="../assets/img/tunnel/standard-outlet.png" alt="Pressure field with the standard outlet" data-ph="Standard outlet">
+      <figcaption>Standard pressure outlet: reflected waves near the right boundary.</figcaption>
+    </figure>
+    <figure>
+      <img src="../assets/img/tunnel/nonreflecting-outlet.png" alt="Pressure field with the non-reflecting outlet" data-ph="Non-reflecting outlet">
+      <figcaption>Non-reflecting outlet: a much cleaner exterior field.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <img src="../assets/img/tunnel/probe-2-nonreflecting.png" alt="Downstream probe with the non-reflecting outlet" data-ph="Probe 2, non-reflecting outlet">
+    <figcaption>Downstream probe with the non-reflecting outlet: the signal decays after the main pulse instead of being re-excited by reflections.</figcaption>
+  </figure>
 
   <h2>Link to current shock-tube research</h2>
   <p>
