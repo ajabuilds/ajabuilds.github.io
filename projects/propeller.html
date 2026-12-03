@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toroidal Marine Propeller — CFD Study | Abdullah Alsaieg</title>
+  <meta name="description" content="3D MRF CFD of a toroidal marine propeller compared with a conventional baseline: thrust, torque, cavitation and acoustics.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#other">← All projects</a>
+    <h1>Toroidal marine propeller: hydrodynamic CFD study</h1>
+    <p class="meta">Senior project (team lead) · Istanbul Bilgi University · SolidWorks, ANSYS Fluent</p>
+  </header>
+  <div class="keybox">
+    <h4>Key results</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">0.28 vs 0.29</div><div class="lbl">thrust coefficient at J = 0.3, toroidal vs. baseline</div></div>
+      <div class="stat"><div class="num">≈ 3×</div><div class="lbl">lower cavitation potential</div></div>
+      <div class="stat"><div class="num">≈ 10×</div><div class="lbl">lower acoustic power</div></div>
+    </div>
+  </div>
+
+  <h2>Problem</h2>
+  <p>
+    Toroidal propellers join pairs of blades into closed loops, which changes how tip vortices form. I led a team
+    that designed toroidal blades from hydrofoil sections using propeller theory, then compared them with a
+    conventional 0.25 m propeller across advance ratios J = 0.05–0.55 for thrust, torque, cavitation tendency and
+    acoustic output.
+  </p>
+  <figure>
+    <img src="../assets/img/propeller/coefficients.png" alt="Toroidal propeller performance coefficients" data-ph="Toroidal propeller performance coefficients">
+    <figcaption>Performance curves of the toroidal propeller against advance ratio J.</figcaption>
+  </figure>
+
+  <h2>Setup</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Item</th><th>Setting</th></tr>
+    <tr><td>Medium, speed range</td><td>Water, 500–4500 rpm, inflow 1.3 m/s</td></tr>
+    <tr><td>Domain</td><td>8D × 12D cylinder, one-third periodic sector</td></tr>
+    <tr><td>Rotation</td><td>Moving reference frame (MRF) around the propeller</td></tr>
+    <tr><td>Turbulence</td><td>SST k–ω</td></tr>
+    <tr><td>Mesh</td><td>7.5M tetrahedral cells, 20 inflation layers, y<sup>+</sup> 30–50; min orthogonal quality 0.03</td></tr>
+    <tr><td>Mesh independence</td><td>Medium mesh selected, max change 5.5%</td></tr>
+  </table>
+  </div>
+  <figure>
+    <img src="../assets/img/propeller/mesh.jpg" alt="Mesh cross-section around the propeller" data-ph="Mesh cross-section around the propeller">
+    <figcaption>Mesh cross-section, refined around the rotating region.</figcaption>
+  </figure>
+
+  <h2>Findings</h2>
+  <ul>
+    <li>Thrust nearly matches the baseline (K<sub>T</sub> = 0.28 vs 0.29 at J = 0.3), so the toroidal design keeps its propulsive capability.</li>
+    <li>The closed-loop blades shed weaker tip vortices, which gives about 3× lower cavitation potential and about 10× lower acoustic power than the baseline.</li>
+    <li>Limitation: MRF is a steady approximation of rotor–flow interaction. A transient sliding-mesh run would be needed for tonal noise and unsteady loads.</li>
+  </ul>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

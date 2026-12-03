@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rocket-Fin Deflector at Mach 0.8 | Abdullah Alsaieg</title>
+  <meta name="description" content="Transonic CFD of an actuated deflector embedded in a model-rocket fin for active attitude control.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#other">← All projects</a>
+    <h1>Actuated deflector in a rocket fin at Mach 0.8</h1>
+    <p class="meta">Project · ANSYS Fluent · transonic, compressible</p>
+  </header>
+  <div class="keybox">
+    <h4>Key results</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">M 0.8</div><div class="lbl">freestream, Re = 3.4 × 10<sup>6</sup></div></div>
+      <div class="stat"><div class="num">32 N</div><div class="lbl">deflector normal force at 14°</div></div>
+      <div class="stat"><div class="num">16 N·m</div><div class="lbl">pitch/yaw moment at 14°</div></div>
+    </div>
+  </div>
+
+  <h2>Problem</h2>
+  <p>
+    A small deflector (2.8 × 2.0 cm) embedded in one fin of a 1.4 m model rocket could give active attitude control
+    without moving the whole fin. I simulated deflection angles of 2–16° at Mach 0.8 to quantify the control forces
+    and moments it produces.
+  </p>
+  <div class="fig-row">
+  <figure>
+    <img src="../assets/img/fin/geometry.png" alt="Rocket and fin geometry with the deflector" data-ph="Rocket and fin geometry with the deflector">
+    <figcaption>Rocket body with four trapezoidal fins; the deflector sits in one fin.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/img/fin/moments.png" alt="Moments and normal force against deflection angle" data-ph="Moments and normal force against deflection angle">
+    <figcaption>Pitch moment, roll moment and normal force against deflector angle.</figcaption>
+  </figure>
+  </div>
+
+  <h2>Setup</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Item</th><th>Setting</th></tr>
+    <tr><td>Geometry</td><td>Ø 0.1 m body, 1.4 m long; low-aspect-ratio trapezoidal fins (0.15 m chord, 0.14 m span)</td></tr>
+    <tr><td>Flow</td><td>M = 0.8 (U ≈ 272 m/s), Re = 3.36 × 10<sup>6</sup></td></tr>
+    <tr><td>Domain</td><td>Single fin, 3 chords upstream, 12 downstream</td></tr>
+    <tr><td>Turbulence</td><td>SST k–ω with wall functions (y<sup>+</sup> 30–100)</td></tr>
+    <tr><td>Mesh</td><td>1.7M poly-hexcore cells, 20 prism layers</td></tr>
+  </table>
+  </div>
+
+  <h2>Findings</h2>
+  <ul>
+    <li>All three loads grow almost linearly with deflection up to 16°, so the deflector keeps its effectiveness over this range and its control law can stay simple.</li>
+    <li>At 14°: normal force 32.3 N, pitch/yaw moment 16.0 N·m, roll moment 4.7 N·m, with a pressure difference of 54 kPa across the deflector.</li>
+    <li>Limitation: the mesh-independence error was 10%. A finer study and a check for local supersonic pockets near the deflector edge at M 0.8 would be the next steps.</li>
+  </ul>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

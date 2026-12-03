@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandia Flame D — Turbulent Jet Flame | Abdullah Alsaieg</title>
+  <meta name="description" content="RANS simulation of the Sandia piloted CH4/air jet flame (Flame D) with non-adiabatic equilibrium PDF combustion and DO radiation, compared with experiment.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#other">← All projects</a>
+    <h1>Sandia Flame D: a turbulent piloted jet flame</h1>
+    <p class="meta"><span class="badge course">MEng coursework</span> · ANSYS Fluent · RANS, non-premixed combustion, radiation</p>
+  </header>
+  <div class="keybox">
+    <h4>Key results</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">2.4%</div><div class="lbl">peak temperature vs. experiment (1899 K vs 1945 K)</div></div>
+      <div class="stat"><div class="num">−21%</div><div class="lbl">stoichiometric flame length (37.2d vs 47.0d)</div></div>
+      <div class="stat"><div class="num">+53%</div><div class="lbl">peak CO, traced to equilibrium chemistry</div></div>
+    </div>
+  </div>
+
+  <h2>Problem</h2>
+  <p>
+    Flame D is a benchmark turbulent jet flame from the Sandia / TU Darmstadt database (TNF Workshop). A fuel-rich
+    CH<sub>4</sub>/air jet (25% CH<sub>4</sub> by volume, Re = 22,400) is surrounded by a pilot of hot burnt gas and a
+    slow air coflow. The jet is premixed, but it mixes fast enough to burn as a single diffusion flame near the
+    stoichiometric mixture fraction (Z<sub>st</sub> = 0.351). That behaviour sets the choice of combustion model.
+  </p>
+  <figure>
+    <img src="../assets/img/flame-d/temperature.png" alt="Temperature field" data-ph="Temperature field">
+    <figcaption>Static temperature, with the stoichiometric mixture-fraction isoline in white.</figcaption>
+  </figure>
+
+  <h2>Setup</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Item</th><th>Setting</th></tr>
+    <tr><td>Domain</td><td>2D axisymmetric, 700 × 150 mm (≈ 97d × 21d), sized from the documented flame length</td></tr>
+    <tr><td>Mesh</td><td>67k structured quads, refined in a wedge that follows the shear layer and flame envelope</td></tr>
+    <tr><td>Inlets</td><td>Measured TU Darmstadt LDA velocity profiles for jet and pilot; pilot at 1880 K as a secondary stream</td></tr>
+    <tr><td>Turbulence</td><td>Realizable k–ε (corrects the round-jet spreading over-prediction of standard k–ε); Sc<sub>t</sub> = 1.09</td></tr>
+    <tr><td>Combustion</td><td>Non-premixed, chemical-equilibrium PDF, non-adiabatic; rich limit set from the CH<sub>4</sub> flammability limit</td></tr>
+    <tr><td>Radiation</td><td>Discrete ordinates (documented radiant fraction 5.1%)</td></tr>
+  </table>
+  </div>
+
+  <h3>Getting to a converged solution</h3>
+  <p>
+    The first attempt with the final settings showed sustained oscillations of about 200 K in a monitored temperature,
+    while the mass imbalance stayed small. The residuals pointed at continuity and the mixture-fraction variance
+    equations, which suggested a numerical rather than physical cause. I re-converged the case in stages: first order
+    with conservative relaxation, then each equation back to second order one at a time, with radiation added last.
+    The final solution held steady for more than 1000 further iterations.
+  </p>
+  <div class="fig-row">
+  <figure>
+    <img src="../assets/img/flame-d/co.png" alt="CO mass fraction" data-ph="CO mass fraction">
+    <figcaption>CO mass fraction, with the stoichiometric isoline.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/img/flame-d/axial-velocity.png" alt="Axial velocity field" data-ph="Axial velocity field">
+    <figcaption>Axial velocity.</figcaption>
+  </figure>
+  </div>
+
+  <h2>Comparison with experiment</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Quantity</th><th>Experiment</th><th>Simulation</th></tr>
+    <tr><td>L<sub>stoic</sub>/d</td><td>47.0</td><td>37.2</td></tr>
+    <tr><td>Peak temperature [K] (x/d)</td><td>1945 (45)</td><td>1899 (38)</td></tr>
+    <tr><td>Peak CO mass fraction (x/d)</td><td>0.0453 (40)</td><td>0.0693 (29)</td></tr>
+  </table>
+  </div>
+
+  <ul>
+    <li><strong>Flame length:</strong> peak temperature is within 2.4%, but the flame develops over a shorter distance than measured. Two diagnosed fixes, the measured inlet profiles (the jet centreline velocity is 63 m/s, against a 49.6 m/s bulk value) and a higher Sc<sub>t</sub>, both moved every comparison point toward experiment. The remaining gap fits the known RANS round-jet spreading error, the uniform coflow and the omitted burner lips.</li>
+    <li><strong>CO:</strong> over-predicted by about 50%. CO oxidation is a slow step that equilibrium chemistry treats as instantaneous, while CO<sub>2</sub> and H<sub>2</sub>O follow the measurements once the axial shift is accounted for. A flamelet or finite-rate model is the next step.</li>
+    <li><strong>Context:</strong> a published RANS study of Flame D with a different combustion closure misses by similar margins in other quantities, consistent with the known sensitivity of this flame to the turbulence–chemistry model.</li>
+  </ul>
+  <div class="fig-row" style="max-width:520px;margin:0 auto">
+  <figure>
+    <img src="../assets/img/flame-d/pdf-table-1.png" alt="PDF look-up table (1)" data-ph="PDF look-up table (1)">
+    <figcaption>Equilibrium PDF look-up table over the primary and secondary mixture fractions.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/img/flame-d/pdf-table-2.png" alt="PDF look-up table (2)" data-ph="PDF look-up table (2)">
+    <figcaption>A second view of the PDF table.</figcaption>
+  </figure>
+  </div>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

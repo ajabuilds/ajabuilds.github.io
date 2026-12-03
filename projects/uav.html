@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixed-Wing UAV Aerodynamics | Abdullah Alsaieg</title>
+  <meta name="description" content="2D and 3D CFD of a long-endurance fixed-wing UAV, from airfoil validation to the full aircraft.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abdullah Alsaieg</a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../assets/files/CV.pdf">CV</a></li>
+    </ul>
+  </div>
+</nav>
+<main class="narrow">
+  <header class="page-head">
+    <a class="back" href="../index.html#other">← All projects</a>
+    <h1>Fixed-wing UAV: aerodynamic design and CFD</h1>
+    <p class="meta">Inter-departmental design project · ANSYS Fluent</p>
+  </header>
+  <div class="keybox">
+    <h4>Key results</h4>
+    <div class="keystats">
+      <div class="stat"><div class="num">1.1%</div><div class="lbl">C<sub>L</sub> vs. UIUC reference at α = 4°</div></div>
+      <div class="stat"><div class="num">1.0%</div><div class="lbl">C<sub>D</sub> vs. reference</div></div>
+      <div class="stat"><div class="num">45</div><div class="lbl">maximum lift-to-drag ratio</div></div>
+      <div class="stat"><div class="num">≈ 12°</div><div class="lbl">stall angle</div></div>
+    </div>
+  </div>
+
+  <h2>Problem</h2>
+  <p>
+    I owned the aerodynamics of a long-endurance surveillance UAV (3.6 m span, aspect ratio 7.4, cruise at 22 m/s):
+    airfoil selection, wing planform and drag reduction. The CFD went from 2D airfoil validation, to the 3D wing,
+    to the full aircraft.
+  </p>
+  <figure>
+    <img src="../assets/img/uav/velocity-field.png" alt="Velocity field around the full aircraft" data-ph="Velocity field around the full aircraft">
+    <figcaption>Surface velocity and streamlines on the full aircraft at cruise.</figcaption>
+  </figure>
+
+  <h2>Setup</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Item</th><th>Setting</th></tr>
+    <tr><td>Airfoil</td><td>Based on NACA 4412, Re = 7 × 10<sup>5</sup>, α = 0–15°</td></tr>
+    <tr><td>Turbulence</td><td>Spalart–Allmaras</td></tr>
+    <tr><td>Domain</td><td>Far field 8 chords from the body; velocity inlet, pressure outlet</td></tr>
+    <tr><td>Mesh</td><td>2.1M polyhedral cells (watertight workflow), 18 prism layers, y<sup>+</sup> ≈ 1</td></tr>
+    <tr><td>Mesh independence</td><td>Variation within 5.2%</td></tr>
+    <tr><td>Solution</td><td>Steady, with transient runs near stall</td></tr>
+  </table>
+  </div>
+  <figure>
+    <img src="../assets/img/uav/mesh.png" alt="Mesh close-up at the wing" data-ph="Mesh close-up at the wing">
+    <figcaption>Polyhedral mesh with prism layers resolving the boundary layer (y<sup>+</sup> ≈ 1).</figcaption>
+  </figure>
+
+  <h2>Results</h2>
+  <div class="table-scroll">
+  <table>
+    <tr><th>Quantity</th><th>CFD</th><th>Validation</th></tr>
+    <tr><td>C<sub>L</sub> at α = 4°</td><td>0.91</td><td>1.08% vs. UIUC data</td></tr>
+    <tr><td>C<sub>D</sub> at α = 4°</td><td>0.018</td><td>1% vs. UIUC data</td></tr>
+    <tr><td>Lift-curve slope</td><td>0.083 / deg</td><td>—</td></tr>
+    <tr><td>Stall angle</td><td>≈ 12°</td><td>—</td></tr>
+    <tr><td>(L/D)<sub>max</sub></td><td>45</td><td>—</td></tr>
+  </table>
+  </div>
+  <p>These results fed the design recommendations for propeller selection and wing–fuselage integration.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Abdullah Alsaieg</span>
+    <span class="links-foot"><a href="../index.html">Home</a> · <a href="mailto:aj.alsaieg@gmail.com">Email</a></span>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
